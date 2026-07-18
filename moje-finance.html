@@ -331,7 +331,7 @@
 
   var STORAGE_KEY = 'moje-finance-data-v1';
   var INCOME_CATEGORIES = ['Redna plača','Postranski zaslužek','Drugo'];
-  var EXPENSE_CATEGORIES = ['Bivanje','Vozilo','Naročnine','Zdravje in šport','Hrana','Zabava','Drugo'];
+  var EXPENSE_CATEGORIES = ['Bivanje','Vozilo','Naročnine','Zdravje in šport','Prispevki s.p.','Hrana','Zabava','Drugo'];
   var MONTH_NAMES = ['Januar','Februar','Marec','April','Maj','Junij','Julij','Avgust','September','Oktober','November','December'];
 
   function uid(){ return 'i_' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
@@ -350,6 +350,7 @@
         { id: uid(), type:'expense', name:'Lizing – avto', amount:435, category:'Vozilo', recurring:true, day:18 },
         { id: uid(), type:'expense', name:'Zavarovanje – avto', amount:200, category:'Vozilo', recurring:true, day:18 },
         { id: uid(), type:'expense', name:'Fitnes', amount:35, category:'Zdravje in šport', recurring:true, day:20 },
+        { id: uid(), type:'expense', name:'Prispevki – popoldanski s.p.', amount:177, category:'Prispevki s.p.', recurring:true, day:20 },
         { id: uid(), type:'expense', name:'iCloud+', amount:9.99, category:'Naročnine', recurring:true, day:22 }
       ]
     };
