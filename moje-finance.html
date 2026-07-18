@@ -1,0 +1,764 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Moje Finance | Osebni finančni pregled</title>
+<style>
+  :root{
+    --bg:#0b0f14;
+    --surface:#121821;
+    --surface-2:#1a222e;
+    --border:rgba(255,255,255,0.08);
+    --text:#eef2f6;
+    --text-muted:#8f9bab;
+    --text-dim:#5c6779;
+    --income:#34d399;
+    --income-bg:rgba(52,211,153,0.12);
+    --expense:#fb7185;
+    --expense-bg:rgba(251,113,133,0.12);
+    --accent:#38bdf8;
+    --accent-bg:rgba(56,189,248,0.12);
+    --warn:#fbbf24;
+    --warn-bg:rgba(251,191,36,0.12);
+    --radius:14px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{font-size:16px;}
+  body{
+    font-family:var(--font);
+    background:radial-gradient(circle at 20% -10%, #14202b 0%, var(--bg) 45%), var(--bg);
+    color:var(--text);
+    line-height:1.55;
+    padding-bottom:4rem;
+  }
+  a{color:inherit;}
+  .container{max-width:1180px;margin:0 auto;padding:0 1.25rem;}
+
+  header.top{
+    padding:2.25rem 0 1.5rem;
+    border-bottom:1px solid var(--border);
+    margin-bottom:2rem;
+  }
+  header.top h1{font-size:1.6rem;font-weight:700;letter-spacing:-0.02em;}
+  header.top p{color:var(--text-muted);margin-top:0.35rem;font-size:0.95rem;}
+
+  .month-nav{
+    display:flex;align-items:center;gap:0.75rem;margin-top:1.25rem;flex-wrap:wrap;
+  }
+  .month-nav button{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+    width:2.2rem;height:2.2rem;border-radius:8px;cursor:pointer;font-size:1rem;
+    display:flex;align-items:center;justify-content:center;transition:background .15s;
+  }
+  .month-nav button:hover{background:#232d3b;}
+  .month-nav .label{font-weight:600;font-size:1.05rem;min-width:11rem;text-align:center;}
+  .month-nav .today-btn{
+    margin-left:auto;background:var(--accent-bg);color:var(--accent);border:1px solid rgba(56,189,248,0.3);
+    border-radius:8px;padding:0.4rem 0.8rem;font-size:0.85rem;cursor:pointer;font-weight:600;
+  }
+
+  .banner{
+    background:var(--warn-bg);border:1px solid rgba(251,191,36,0.35);color:var(--warn);
+    padding:0.85rem 1rem;border-radius:var(--radius);margin-bottom:1.5rem;font-size:0.9rem;
+    display:none;gap:0.6rem;align-items:flex-start;
+  }
+  .banner.show{display:flex;}
+
+  .stat-grid{
+    display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:2rem;
+  }
+  .stat-card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:1.1rem 1.25rem;
+  }
+  .stat-card .label{font-size:0.78rem;color:var(--text-muted);text-transform:uppercase;letter-spacing:0.04em;margin-bottom:0.4rem;}
+  .stat-card .value{font-size:1.5rem;font-weight:700;letter-spacing:-0.01em;}
+  .stat-card .sub{font-size:0.78rem;color:var(--text-dim);margin-top:0.3rem;}
+  .stat-card.income .value{color:var(--income);}
+  .stat-card.expense .value{color:var(--expense);}
+  .stat-card.warn .value{color:var(--warn);}
+  .stat-card.accent .value{color:var(--accent);}
+
+  .balance-input-row{
+    display:flex;align-items:center;gap:0.75rem;flex-wrap:wrap;margin-bottom:2rem;
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:1rem 1.25rem;
+  }
+  .balance-input-row label{font-size:0.9rem;color:var(--text-muted);}
+  .balance-input-row input{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+    padding:0.5rem 0.7rem;border-radius:8px;font-size:1rem;width:9rem;
+  }
+  .balance-input-row .hint{font-size:0.8rem;color:var(--text-dim);}
+
+  .grid-2{display:grid;grid-template-columns:1.4fr 1fr;gap:1.5rem;margin-bottom:2rem;align-items:start;}
+
+  .panel{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:1.4rem 1.4rem 1.6rem;
+  }
+  .panel h2{font-size:1.05rem;font-weight:700;margin-bottom:0.2rem;}
+  .panel .panel-sub{font-size:0.82rem;color:var(--text-muted);margin-bottom:1.1rem;}
+
+  table{width:100%;border-collapse:collapse;font-size:0.9rem;}
+  table.ledger td, table.ledger th{padding:0.55rem 0.5rem;text-align:left;border-bottom:1px solid var(--border);}
+  table.ledger th{color:var(--text-muted);font-weight:600;font-size:0.75rem;text-transform:uppercase;letter-spacing:0.03em;}
+  table.ledger tr.min-row{background:rgba(251,113,133,0.08);}
+  table.ledger tr.today-row td{position:relative;}
+  table.ledger tr.today-row td:first-child::before{
+    content:'';position:absolute;left:-0.5rem;top:0;bottom:0;width:3px;background:var(--accent);
+  }
+  .amt-income{color:var(--income);font-weight:600;}
+  .amt-expense{color:var(--expense);font-weight:600;}
+  .running{font-weight:600;}
+  .running.neg{color:var(--expense);}
+  .cat-pill{
+    font-size:0.72rem;background:var(--surface-2);color:var(--text-muted);padding:0.15rem 0.5rem;
+    border-radius:999px;display:inline-block;
+  }
+  .empty-state{color:var(--text-dim);font-size:0.9rem;padding:1.5rem 0;text-align:center;}
+
+  .cat-bar-row{margin-bottom:0.85rem;}
+  .cat-bar-row .top{display:flex;justify-content:space-between;font-size:0.85rem;margin-bottom:0.3rem;}
+  .cat-bar-row .top .name{color:var(--text);}
+  .cat-bar-row .top .val{color:var(--text-muted);}
+  .cat-bar-track{background:var(--surface-2);border-radius:999px;height:8px;overflow:hidden;}
+  .cat-bar-fill{height:100%;background:linear-gradient(90deg,var(--accent),#818cf8);border-radius:999px;}
+
+  .suggestions ul{list-style:none;}
+  .suggestions li{
+    font-size:0.87rem;color:var(--text-muted);padding:0.6rem 0;border-bottom:1px solid var(--border);
+    display:flex;gap:0.6rem;
+  }
+  .suggestions li:last-child{border-bottom:none;}
+  .suggestions li::before{content:'→';color:var(--accent);flex-shrink:0;font-weight:700;}
+  .suggestions strong{color:var(--text);}
+
+  .manage-tabs{display:flex;gap:0.5rem;margin-bottom:1.5rem;}
+  .manage-tabs button{
+    background:var(--surface);border:1px solid var(--border);color:var(--text-muted);
+    padding:0.6rem 1.1rem;border-radius:999px;cursor:pointer;font-size:0.88rem;font-weight:600;
+  }
+  .manage-tabs button.active{background:var(--accent-bg);color:var(--accent);border-color:rgba(56,189,248,0.35);}
+
+  .manage-section{display:none;}
+  .manage-section.active{display:block;}
+
+  .sub-block{margin-bottom:2rem;}
+  .sub-block h3{font-size:0.9rem;font-weight:700;margin-bottom:0.9rem;display:flex;align-items:center;gap:0.5rem;}
+  .sub-block h3 .dot{width:8px;height:8px;border-radius:50%;}
+  .dot.income{background:var(--income);}
+  .dot.expense{background:var(--expense);}
+
+  .row-edit{
+    display:grid;grid-template-columns:1.6fr 0.8fr 1fr 1.3fr 2.2rem;gap:0.5rem;align-items:center;
+    padding:0.5rem 0;border-bottom:1px solid var(--border);
+  }
+  .row-edit.oneoff{grid-template-columns:1.6fr 1.1fr 1fr 1.3fr 2.2rem;}
+  .row-edit input, .row-edit select{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text);
+    padding:0.45rem 0.55rem;border-radius:8px;font-size:0.85rem;width:100%;
+  }
+  .row-edit .del-btn{
+    background:transparent;border:none;color:var(--text-dim);cursor:pointer;font-size:1.1rem;
+    width:2.2rem;height:2.2rem;border-radius:8px;
+  }
+  .row-edit .del-btn:hover{background:var(--expense-bg);color:var(--expense);}
+  .add-row-btn{
+    margin-top:0.75rem;background:var(--surface-2);border:1px dashed var(--border);color:var(--text-muted);
+    padding:0.55rem 0.9rem;border-radius:8px;cursor:pointer;font-size:0.85rem;width:100%;text-align:left;
+  }
+  .add-row-btn:hover{border-color:var(--accent);color:var(--accent);}
+
+  .header-row{
+    display:grid;grid-template-columns:1.6fr 0.8fr 1fr 1.3fr 2.2rem;gap:0.5rem;
+    font-size:0.72rem;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.03em;padding-bottom:0.4rem;
+  }
+  .header-row.oneoff{grid-template-columns:1.6fr 1.1fr 1fr 1.3fr 2.2rem;}
+
+  .toolbar{display:flex;gap:0.6rem;justify-content:flex-end;margin-top:1.5rem;flex-wrap:wrap;}
+  .toolbar button{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);
+    padding:0.5rem 0.9rem;border-radius:8px;cursor:pointer;font-size:0.82rem;
+  }
+  .toolbar button:hover{color:var(--text);}
+  .toolbar button.danger:hover{color:var(--expense);border-color:rgba(251,113,133,0.4);}
+  #importFile{display:none;}
+
+  footer{text-align:center;color:var(--text-dim);font-size:0.78rem;margin-top:3rem;padding:0 1rem;}
+
+  @media (max-width:920px){
+    .grid-2{grid-template-columns:1fr;}
+    .stat-grid{grid-template-columns:repeat(2,1fr);}
+  }
+  @media (max-width:640px){
+    .stat-grid{grid-template-columns:1fr 1fr;}
+    .row-edit, .header-row{grid-template-columns:1fr;}
+    .header-row{display:none;}
+    .row-edit{gap:0.35rem;padding:0.9rem 0;}
+    .row-edit .del-btn{justify-self:end;}
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <header class="top">
+    <h1>💶 Moje Finance</h1>
+    <p>Osebni pregled prihodkov in odhodkov — vse ostane shranjeno lokalno v tvojem brskalniku.</p>
+    <div class="month-nav">
+      <button id="prevMonth" aria-label="Prejšnji mesec">‹</button>
+      <div class="label" id="monthLabel">Julij 2026</div>
+      <button id="nextMonth" aria-label="Naslednji mesec">›</button>
+      <button class="today-btn" id="gotoToday">Danes</button>
+    </div>
+  </header>
+
+  <div class="banner" id="salaryBanner">
+    ⚠️ <span>Zneska za Danfoss in Slon plačo še nista vnesena (ali sta 0). Uredi ju spodaj v razdelku <strong>Redne postavke</strong>, da bo izračun stanja na računu točen.</span>
+  </div>
+
+  <div class="stat-grid">
+    <div class="stat-card income">
+      <div class="label">Prihodki (mesec)</div>
+      <div class="value" id="statIncome">0,00 €</div>
+      <div class="sub" id="statIncomeSub"></div>
+    </div>
+    <div class="stat-card expense">
+      <div class="label">Odhodki (mesec)</div>
+      <div class="value" id="statExpense">0,00 €</div>
+      <div class="sub" id="statExpenseSub"></div>
+    </div>
+    <div class="stat-card" id="statNetCard">
+      <div class="label">Razlika</div>
+      <div class="value" id="statNet">0,00 €</div>
+      <div class="sub">prihodki − odhodki</div>
+    </div>
+    <div class="stat-card warn">
+      <div class="label">Potrebno stanje na računu</div>
+      <div class="value" id="statRequired">0,00 €</div>
+      <div class="sub" id="statRequiredSub">da nikoli ne padeš pod 0 €</div>
+    </div>
+  </div>
+
+  <div class="balance-input-row">
+    <label for="startBalance">Trenutno stanje na TRR na 1. dan meseca:</label>
+    <input type="number" id="startBalance" step="0.01" value="0">
+    <span class="hint" id="projectedEndHint"></span>
+  </div>
+
+  <div class="grid-2">
+    <div class="panel">
+      <h2>Evidenca za izbrani mesec</h2>
+      <div class="panel-sub">Vse postavke po vrsti glede na datum, s tekočim stanjem na računu.</div>
+      <table class="ledger">
+        <thead>
+          <tr><th>Dan</th><th>Postavka</th><th>Kategorija</th><th style="text-align:right;">Znesek</th><th style="text-align:right;">Stanje</th></tr>
+        </thead>
+        <tbody id="ledgerBody"></tbody>
+      </table>
+      <div class="empty-state" id="ledgerEmpty" style="display:none;">Za ta mesec še ni vnesenih postavk.</div>
+    </div>
+
+    <div>
+      <div class="panel" style="margin-bottom:1.5rem;">
+        <h2>Kam gre denar</h2>
+        <div class="panel-sub">Razdelitev odhodkov po kategorijah</div>
+        <div id="categoryBreakdown"></div>
+      </div>
+      <div class="panel suggestions">
+        <h2>Predlogi</h2>
+        <div class="panel-sub">Glede na tvoje podatke</div>
+        <ul id="suggestionsList"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel">
+    <h2>Upravljanje postavk</h2>
+    <div class="panel-sub">Dodaj, uredi ali izbriši prihodke in odhodke — spremembe se takoj odrazijo v evidenci zgoraj.</div>
+
+    <div class="manage-tabs">
+      <button class="active" data-tab="recurring">Redne mesečne postavke</button>
+      <button data-tab="oneoff">Enkratni vnosi</button>
+    </div>
+
+    <div class="manage-section active" id="tab-recurring">
+      <div class="sub-block">
+        <h3><span class="dot income"></span> Redni prihodki</h3>
+        <div class="header-row"><div>Naziv</div><div>Dan v mesecu</div><div>Znesek (€)</div><div>Kategorija</div><div></div></div>
+        <div id="recIncomeList"></div>
+        <button class="add-row-btn" data-add="rec-income">+ Dodaj redni zaslužek</button>
+      </div>
+      <div class="sub-block">
+        <h3><span class="dot expense"></span> Redni odhodki</h3>
+        <div class="header-row"><div>Naziv</div><div>Dan v mesecu</div><div>Znesek (€)</div><div>Kategorija</div><div></div></div>
+        <div id="recExpenseList"></div>
+        <button class="add-row-btn" data-add="rec-expense">+ Dodaj redni strošek</button>
+      </div>
+    </div>
+
+    <div class="manage-section" id="tab-oneoff">
+      <div class="sub-block">
+        <h3><span class="dot income"></span> Dodaten zaslužek (enkraten)</h3>
+        <div class="header-row oneoff"><div>Naziv</div><div>Datum</div><div>Znesek (€)</div><div>Kategorija</div><div></div></div>
+        <div id="oneIncomeList"></div>
+        <button class="add-row-btn" data-add="one-income">+ Dodaj dodaten zaslužek</button>
+      </div>
+      <div class="sub-block">
+        <h3><span class="dot expense"></span> Dodaten strošek (enkraten)</h3>
+        <div class="header-row oneoff"><div>Naziv</div><div>Datum</div><div>Znesek (€)</div><div>Kategorija</div><div></div></div>
+        <div id="oneExpenseList"></div>
+        <button class="add-row-btn" data-add="one-expense">+ Dodaj dodaten strošek</button>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <button id="exportBtn">⬇ Izvozi podatke (JSON)</button>
+      <button id="importBtn">⬆ Uvozi podatke</button>
+      <input type="file" id="importFile" accept="application/json">
+      <button id="resetBtn" class="danger">↺ Ponastavi na privzeto</button>
+    </div>
+  </div>
+
+  <footer>Podatki se hranijo samo lokalno v tem brskalniku (localStorage). Za varnostno kopijo redno uporabi »Izvozi podatke«.</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  var STORAGE_KEY = 'moje-finance-data-v1';
+  var INCOME_CATEGORIES = ['Redna plača','Postranski zaslužek','Drugo'];
+  var EXPENSE_CATEGORIES = ['Bivanje','Vozilo','Naročnine','Zdravje in šport','Prispevki s.p.','Hrana','Zabava','Drugo'];
+  var MONTH_NAMES = ['Januar','Februar','Marec','April','Maj','Junij','Julij','Avgust','September','Oktober','November','December'];
+
+  function uid(){ return 'i_' + Date.now().toString(36) + Math.random().toString(36).slice(2,8); }
+
+  function defaultState(){
+    return {
+      startBalance: 0,
+      items: [
+        { id: uid(), type:'income', name:'Plača – Danfoss', amount:0, category:'Redna plača', recurring:true, day:5 },
+        { id: uid(), type:'income', name:'Plača – Slon (podizvajalec)', amount:0, category:'Postranski zaslužek', recurring:true, day:15 },
+
+        { id: uid(), type:'expense', name:'YouTube Premium', amount:10.49, category:'Naročnine', recurring:true, day:4 },
+        { id: uid(), type:'expense', name:'Najemnina', amount:470, category:'Bivanje', recurring:true, day:5 },
+        { id: uid(), type:'expense', name:'Bencin', amount:200, category:'Vozilo', recurring:true, day:5 },
+        { id: uid(), type:'expense', name:'Claude', amount:22, category:'Naročnine', recurring:true, day:18 },
+        { id: uid(), type:'expense', name:'Lizing – avto', amount:435, category:'Vozilo', recurring:true, day:18 },
+        { id: uid(), type:'expense', name:'Zavarovanje – avto', amount:200, category:'Vozilo', recurring:true, day:18 },
+        { id: uid(), type:'expense', name:'Fitnes', amount:35, category:'Zdravje in šport', recurring:true, day:20 },
+        { id: uid(), type:'expense', name:'Prispevki – popoldanski s.p.', amount:177, category:'Prispevki s.p.', recurring:true, day:20 },
+        { id: uid(), type:'expense', name:'iCloud+', amount:9.99, category:'Naročnine', recurring:true, day:22 }
+      ]
+    };
+  }
+
+  function loadState(){
+    try{
+      var raw = localStorage.getItem(STORAGE_KEY);
+      if(!raw) return defaultState();
+      var parsed = JSON.parse(raw);
+      if(!parsed || !Array.isArray(parsed.items)) return defaultState();
+      return parsed;
+    }catch(e){ return defaultState(); }
+  }
+
+  function saveState(){ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+
+  var state = loadState();
+  var view = { year: new Date().getFullYear(), month: new Date().getMonth() };
+
+  var fmtEUR = new Intl.NumberFormat('sl-SI', { style:'currency', currency:'EUR' });
+  function money(n){ return fmtEUR.format(n || 0); }
+
+  function daysInMonth(y,m){ return new Date(y, m+1, 0).getDate(); }
+
+  function expandItemsForMonth(y,m){
+    var dim = daysInMonth(y,m);
+    var list = [];
+    state.items.forEach(function(it){
+      if(it.recurring){
+        var day = Math.min(Math.max(parseInt(it.day,10)||1,1), dim);
+        list.push({ id:it.id, type:it.type, name:it.name, amount:Number(it.amount)||0, category:it.category, day:day });
+      } else if(it.date){
+        var d = new Date(it.date + 'T00:00:00');
+        if(!isNaN(d) && d.getFullYear()===y && d.getMonth()===m){
+          list.push({ id:it.id, type:it.type, name:it.name, amount:Number(it.amount)||0, category:it.category, day:d.getDate() });
+        }
+      }
+    });
+    list.sort(function(a,b){
+      if(a.day !== b.day) return a.day - b.day;
+      if(a.type !== b.type) return a.type === 'income' ? -1 : 1;
+      return 0;
+    });
+    return list;
+  }
+
+  function computeLedger(y,m,startBalance){
+    var items = expandItemsForMonth(y,m);
+    var running = startBalance;
+    var minRunning = startBalance;
+    var totalIncome = 0, totalExpense = 0;
+    var rows = items.map(function(it){
+      if(it.type==='income'){ running += it.amount; totalIncome += it.amount; }
+      else { running -= it.amount; totalExpense += it.amount; }
+      if(running < minRunning) minRunning = running;
+      return Object.assign({}, it, { running: running });
+    });
+    return { rows:rows, minRunning:minRunning, totalIncome:totalIncome, totalExpense:totalExpense };
+  }
+
+  function requiredStartBalance(y,m){
+    var zeroBase = computeLedger(y,m,0);
+    return zeroBase.minRunning < 0 ? -zeroBase.minRunning : 0;
+  }
+
+  function renderMonthLabel(){
+    document.getElementById('monthLabel').textContent = MONTH_NAMES[view.month] + ' ' + view.year;
+  }
+
+  function renderStats(){
+    var startBalance = Number(document.getElementById('startBalance').value) || 0;
+    var ledger = computeLedger(view.year, view.month, startBalance);
+    var required = requiredStartBalance(view.year, view.month);
+
+    document.getElementById('statIncome').textContent = money(ledger.totalIncome);
+    document.getElementById('statExpense').textContent = money(ledger.totalExpense);
+    var net = ledger.totalIncome - ledger.totalExpense;
+    var netEl = document.getElementById('statNet');
+    netEl.textContent = money(net);
+    netEl.style.color = net >= 0 ? 'var(--income)' : 'var(--expense)';
+    document.getElementById('statRequired').textContent = money(required);
+    document.getElementById('statRequiredSub').textContent = required > 0
+      ? 'sicer boš med mesecem šel v minus'
+      : 'trenutne postavke ne povzročijo minusa';
+
+    var endBalance = startBalance + net;
+    document.getElementById('projectedEndHint').textContent =
+      '→ Projicirano stanje ob koncu meseca: ' + money(endBalance) +
+      (ledger.minRunning < 0 ? '  ⚠ najnižje stanje med mesecem: ' + money(ledger.minRunning) : '');
+
+    var salaryBanner = document.getElementById('salaryBanner');
+    var hasEmptySalary = state.items.some(function(it){ return it.type==='income' && it.recurring && (!it.amount || Number(it.amount)===0); });
+    salaryBanner.classList.toggle('show', hasEmptySalary);
+  }
+
+  function renderLedger(){
+    var startBalance = Number(document.getElementById('startBalance').value) || 0;
+    var ledger = computeLedger(view.year, view.month, startBalance);
+    var tbody = document.getElementById('ledgerBody');
+    tbody.innerHTML = '';
+    var today = new Date();
+    var isCurrentMonth = today.getFullYear()===view.year && today.getMonth()===view.month;
+
+    if(ledger.rows.length === 0){
+      document.getElementById('ledgerEmpty').style.display = 'block';
+    } else {
+      document.getElementById('ledgerEmpty').style.display = 'none';
+    }
+
+    var minVal = ledger.minRunning;
+    ledger.rows.forEach(function(row){
+      var tr = document.createElement('tr');
+      if(row.running === minVal && minVal < 0) tr.classList.add('min-row');
+      if(isCurrentMonth && row.day === today.getDate()) tr.classList.add('today-row');
+      var sign = row.type === 'income' ? '+' : '−';
+      var amtClass = row.type === 'income' ? 'amt-income' : 'amt-expense';
+      tr.innerHTML =
+        '<td>' + row.day + '.</td>' +
+        '<td>' + escapeHtml(row.name) + '</td>' +
+        '<td><span class="cat-pill">' + escapeHtml(row.category) + '</span></td>' +
+        '<td style="text-align:right;" class="' + amtClass + '">' + sign + ' ' + money(row.amount) + '</td>' +
+        '<td style="text-align:right;" class="running' + (row.running < 0 ? ' neg' : '') + '">' + money(row.running) + '</td>';
+      tbody.appendChild(tr);
+    });
+  }
+
+  function escapeHtml(s){
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){
+      return { '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;' }[c];
+    });
+  }
+
+  function renderCategoryBreakdown(){
+    var ledger = computeLedger(view.year, view.month, 0);
+    var byCat = {};
+    ledger.rows.forEach(function(r){
+      if(r.type !== 'expense') return;
+      byCat[r.category] = (byCat[r.category] || 0) + r.amount;
+    });
+    var total = Object.keys(byCat).reduce(function(sum,k){ return sum + byCat[k]; }, 0);
+    var entries = Object.keys(byCat).map(function(k){ return { cat:k, amount:byCat[k] }; })
+      .sort(function(a,b){ return b.amount - a.amount; });
+
+    var container = document.getElementById('categoryBreakdown');
+    container.innerHTML = '';
+    if(entries.length === 0){
+      container.innerHTML = '<div class="empty-state">Ni odhodkov za ta mesec.</div>';
+      return;
+    }
+    entries.forEach(function(e){
+      var pct = total > 0 ? (e.amount/total*100) : 0;
+      var div = document.createElement('div');
+      div.className = 'cat-bar-row';
+      div.innerHTML =
+        '<div class="top"><span class="name">' + escapeHtml(e.cat) + '</span><span class="val">' + money(e.amount) + ' · ' + pct.toFixed(0) + '%</span></div>' +
+        '<div class="cat-bar-track"><div class="cat-bar-fill" style="width:' + pct.toFixed(1) + '%;"></div></div>';
+      container.appendChild(div);
+    });
+  }
+
+  function renderSuggestions(){
+    var ledger = computeLedger(view.year, view.month, 0);
+    var byCat = {};
+    ledger.rows.forEach(function(r){
+      if(r.type !== 'expense') return;
+      byCat[r.category] = (byCat[r.category] || 0) + r.amount;
+    });
+    var totalExpense = ledger.totalExpense;
+    var totalIncome = ledger.totalIncome;
+    var required = requiredStartBalance(view.year, view.month);
+    var list = document.getElementById('suggestionsList');
+    var tips = [];
+
+    var carTotal = byCat['Vozilo'] || 0;
+    var subTotal = byCat['Naročnine'] || 0;
+
+    if(totalExpense > 0 && carTotal > 0){
+      var carPct = (carTotal/totalExpense*100).toFixed(0);
+      tips.push('<strong>Avto</strong> (lizing, zavarovanje, bencin) predstavlja ' + money(carTotal) + ' oz. ' + carPct + '% vseh mesečnih odhodkov — največja postavka v proračunu.');
+    }
+    if(subTotal > 0){
+      tips.push('<strong>Naročnine</strong> (YouTube, Claude, iCloud+) te skupaj stanejo ' + money(subTotal) + ' na mesec (' + money(subTotal*12) + ' na leto) — preveri, ali vse še redno uporabljaš, in razmisli o letnih paketih, ki so pogosto cenejši.');
+    }
+    if(required > 0){
+      tips.push('Da nikoli ne bi šel v minus, bi moral imeti na računu vsaj <strong>' + money(required) + '</strong> že na začetku meseca — to je tvoj priporočeni varnostni blažilnik.');
+    }
+    tips.push('18. v mesecu se hkrati poberejo Claude, lizing in zavarovanje (skupaj ' + money(22+435+200) + ') — preveri, ali ta datum sovpada s prilivom plače, sicer drži rezervo.');
+    tips.push('5. v mesecu je hkrati nakazilo Danfoss plače in odliv za najemnino + bencin — če se plača kdaj zamakne, lahko pride do minusa; drži varnostni blažilnik.');
+    if(totalIncome > 0 && totalExpense > 0){
+      var savingsRate = ((totalIncome-totalExpense)/totalIncome*100);
+      if(savingsRate < 20){
+        tips.push('Trenutna stopnja prihranka je ' + savingsRate.toFixed(0) + '% prihodkov. Splošno priporočilo (npr. pravilo 50/30/20) cilja na vsaj 20% za prihranke/rezerve.');
+      }
+    }
+    tips.push('Poleg fiksnih stroškov dodajaj tudi <strong>spremenljive stroške</strong> (hrana, izhodi, nakupi) preko »Dodaj dodaten strošek«, da bo evidenca resnično popolna.');
+    tips.push('Razmisli o ločenem varčevalnem računu za nepredvidene stroške avtomobila (servis, gume) — teh trenutno ne spremljaš posebej.');
+    tips.push('Nastavi si opomnik ali trajnik za plačilo najemnine in lizinga, da se izogneš zamudam pri tako velikih zneskih.');
+
+    list.innerHTML = tips.map(function(t){ return '<li>' + t + '</li>'; }).join('');
+  }
+
+  // ---- Management tables ----
+
+  function makeRecurringRow(item){
+    var row = document.createElement('div');
+    row.className = 'row-edit';
+    var cats = item.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+    row.innerHTML =
+      '<input type="text" data-field="name" value="' + escapeHtml(item.name) + '" placeholder="Naziv">' +
+      '<input type="number" data-field="day" min="1" max="31" value="' + item.day + '" placeholder="Dan">' +
+      '<input type="number" data-field="amount" step="0.01" min="0" value="' + item.amount + '" placeholder="0.00">' +
+      '<select data-field="category">' + cats.map(function(c){ return '<option value="' + escapeHtml(c) + '"' + (c===item.category?' selected':'') + '>' + escapeHtml(c) + '</option>'; }).join('') + '</select>' +
+      '<button class="del-btn" title="Izbriši">🗑</button>';
+
+    row.querySelectorAll('[data-field]').forEach(function(el){
+      el.addEventListener('input', function(){
+        updateItem(item.id, el.getAttribute('data-field'), el.value);
+      });
+      el.addEventListener('change', function(){
+        updateItem(item.id, el.getAttribute('data-field'), el.value);
+      });
+    });
+    row.querySelector('.del-btn').addEventListener('click', function(){
+      removeItem(item.id);
+    });
+    return row;
+  }
+
+  function makeOneoffRow(item){
+    var row = document.createElement('div');
+    row.className = 'row-edit oneoff';
+    var cats = item.type === 'income' ? INCOME_CATEGORIES : EXPENSE_CATEGORIES;
+    row.innerHTML =
+      '<input type="text" data-field="name" value="' + escapeHtml(item.name) + '" placeholder="Naziv">' +
+      '<input type="date" data-field="date" value="' + (item.date || '') + '">' +
+      '<input type="number" data-field="amount" step="0.01" min="0" value="' + item.amount + '" placeholder="0.00">' +
+      '<select data-field="category">' + cats.map(function(c){ return '<option value="' + escapeHtml(c) + '"' + (c===item.category?' selected':'') + '>' + escapeHtml(c) + '</option>'; }).join('') + '</select>' +
+      '<button class="del-btn" title="Izbriši">🗑</button>';
+
+    row.querySelectorAll('[data-field]').forEach(function(el){
+      el.addEventListener('input', function(){
+        updateItem(item.id, el.getAttribute('data-field'), el.value);
+      });
+      el.addEventListener('change', function(){
+        updateItem(item.id, el.getAttribute('data-field'), el.value);
+      });
+    });
+    row.querySelector('.del-btn').addEventListener('click', function(){
+      removeItem(item.id);
+    });
+    return row;
+  }
+
+  function updateItem(id, field, value){
+    var item = state.items.find(function(i){ return i.id === id; });
+    if(!item) return;
+    if(field === 'amount' || field === 'day'){
+      item[field] = value === '' ? 0 : Number(value);
+    } else {
+      item[field] = value;
+    }
+    saveState();
+    // Only refresh the derived views, not the management rows themselves —
+    // rebuilding the row the user is actively typing in would steal focus.
+    renderOutputs();
+  }
+
+  function removeItem(id){
+    state.items = state.items.filter(function(i){ return i.id !== id; });
+    saveState();
+    renderAll();
+  }
+
+  function addItem(kind){
+    var isRecurring = kind.indexOf('rec-') === 0;
+    var type = kind.indexOf('income') !== -1 ? 'income' : 'expense';
+    var item = {
+      id: uid(),
+      type: type,
+      name: type === 'income' ? 'Nov zaslužek' : 'Nov strošek',
+      amount: 0,
+      category: type === 'income' ? INCOME_CATEGORIES[INCOME_CATEGORIES.length-1] : EXPENSE_CATEGORIES[EXPENSE_CATEGORIES.length-1],
+      recurring: isRecurring
+    };
+    if(isRecurring){ item.day = 1; } else { item.date = new Date(view.year, view.month, 1).toISOString().slice(0,10); }
+    state.items.push(item);
+    saveState();
+    renderAll();
+  }
+
+  function renderManagement(){
+    var recIncome = document.getElementById('recIncomeList');
+    var recExpense = document.getElementById('recExpenseList');
+    var oneIncome = document.getElementById('oneIncomeList');
+    var oneExpense = document.getElementById('oneExpenseList');
+    recIncome.innerHTML = ''; recExpense.innerHTML = ''; oneIncome.innerHTML = ''; oneExpense.innerHTML = '';
+
+    state.items.forEach(function(item){
+      if(item.recurring){
+        (item.type === 'income' ? recIncome : recExpense).appendChild(makeRecurringRow(item));
+      } else {
+        (item.type === 'income' ? oneIncome : oneExpense).appendChild(makeOneoffRow(item));
+      }
+    });
+  }
+
+  function renderOutputs(){
+    renderMonthLabel();
+    renderStats();
+    renderLedger();
+    renderCategoryBreakdown();
+    renderSuggestions();
+  }
+
+  function renderAll(){
+    renderOutputs();
+    renderManagement();
+  }
+
+  // ---- Events ----
+
+  document.getElementById('prevMonth').addEventListener('click', function(){
+    view.month--; if(view.month < 0){ view.month = 11; view.year--; }
+    renderAll();
+  });
+  document.getElementById('nextMonth').addEventListener('click', function(){
+    view.month++; if(view.month > 11){ view.month = 0; view.year++; }
+    renderAll();
+  });
+  document.getElementById('gotoToday').addEventListener('click', function(){
+    var now = new Date();
+    view.year = now.getFullYear(); view.month = now.getMonth();
+    renderAll();
+  });
+  document.getElementById('startBalance').addEventListener('input', function(){
+    state.startBalance = Number(this.value) || 0;
+    saveState();
+    renderStats();
+    renderLedger();
+  });
+
+  document.querySelectorAll('.manage-tabs button').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      document.querySelectorAll('.manage-tabs button').forEach(function(b){ b.classList.remove('active'); });
+      btn.classList.add('active');
+      var tab = btn.getAttribute('data-tab');
+      document.querySelectorAll('.manage-section').forEach(function(s){ s.classList.remove('active'); });
+      document.getElementById('tab-' + tab).classList.add('active');
+    });
+  });
+
+  document.querySelectorAll('[data-add]').forEach(function(btn){
+    btn.addEventListener('click', function(){ addItem(btn.getAttribute('data-add')); });
+  });
+
+  document.getElementById('exportBtn').addEventListener('click', function(){
+    var blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = 'moje-finance-' + new Date().toISOString().slice(0,10) + '.json';
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  });
+
+  document.getElementById('importBtn').addEventListener('click', function(){
+    document.getElementById('importFile').click();
+  });
+  document.getElementById('importFile').addEventListener('change', function(e){
+    var file = e.target.files[0];
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(ev){
+      try{
+        var parsed = JSON.parse(ev.target.result);
+        if(parsed && Array.isArray(parsed.items)){
+          state = parsed;
+          saveState();
+          document.getElementById('startBalance').value = state.startBalance || 0;
+          renderAll();
+        } else {
+          alert('Datoteka ni v pričakovani obliki.');
+        }
+      }catch(err){
+        alert('Napaka pri branju datoteke: ' + err.message);
+      }
+    };
+    reader.readAsText(file);
+    e.target.value = '';
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', function(){
+    if(confirm('Ali res želiš izbrisati vse trenutne podatke in ponastaviti na privzete vrednosti?')){
+      state = defaultState();
+      saveState();
+      document.getElementById('startBalance').value = 0;
+      renderAll();
+    }
+  });
+
+  // ---- Init ----
+  document.getElementById('startBalance').value = state.startBalance || 0;
+  renderAll();
+
+})();
+</script>
+</body>
+</html>
