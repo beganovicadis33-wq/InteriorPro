@@ -137,16 +137,19 @@
   .winter ul{list-style:none;display:grid;gap:0.65rem;}
   .winter ul li{display:flex;gap:0.6rem;font-size:0.95rem;color:rgba(255,255,255,0.9);}
   .winter ul li::before{content:'❄';color:var(--sky);}
-  .winter .img{border-radius:14px;height:280px;background:url('img/solarni-paneli.jpg') center/cover;}
+  .winter .img{border-radius:14px;height:280px;background:url('img/sneg-streha.jpg') center/cover;}
 
   /* Cenik */
-  .table-wrap{overflow-x:auto;border:1px solid var(--border);border-radius:var(--radius);}
-  table{width:100%;border-collapse:collapse;background:#fff;min-width:560px;}
-  thead th{background:var(--navy);color:#fff;text-align:left;padding:0.85rem 1.2rem;font-size:0.8rem;text-transform:uppercase;letter-spacing:0.05em;font-weight:700;}
-  tbody td{padding:0.85rem 1.2rem;border-bottom:1px solid var(--border);font-size:0.94rem;}
-  tbody tr:last-child td{border-bottom:none;}
-  tbody tr:nth-child(even){background:var(--off);}
-  td.p{color:var(--sky-dark);font-weight:700;white-space:nowrap;}
+  .price-list{background:#fff;border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+  .price-row{
+    display:flex;align-items:center;justify-content:space-between;gap:1rem;
+    padding:0.95rem 1.3rem;border-bottom:1px solid var(--border);flex-wrap:wrap;
+  }
+  .price-row:last-child{border-bottom:none;}
+  .price-row:nth-child(even){background:var(--off);}
+  .price-row .name{font-weight:600;font-size:0.96rem;}
+  .price-row .name small{display:block;color:var(--muted);font-weight:400;font-size:0.8rem;}
+  .price-row .p{color:var(--sky-dark);font-weight:800;font-size:1rem;white-space:nowrap;font-family:var(--font-head);}
   .cenik-note{color:var(--muted);font-size:0.85rem;margin-top:0.9rem;}
 
   /* Galerija */
@@ -226,7 +229,7 @@
     </div>
     <div class="services">
       <div class="service">
-        <div class="img" style="background-image:url('img/strehe.jpg')"></div>
+        <div class="img" style="background-image:url('img/streha-mah.jpg')"></div>
         <div class="body">
           <h3>🏠 Čiščenje streh</h3>
           <p>Odstranjevanje mahu, alg in lišajev s strešne kritine. Po želji zaščitni premaz proti ponovni rasti.</p>
@@ -234,7 +237,7 @@
         </div>
       </div>
       <div class="service">
-        <div class="img" style="background-image:url('img/solarni-paneli.jpg')"></div>
+        <div class="img" style="background-image:url('img/solar-hisa.jpg')"></div>
         <div class="body">
           <h3>☀️ Sončni paneli</h3>
           <p>Čiščenje z demineralizirano vodo in mehkimi krtačami — brez prask, poln izkoristek elektrarne.</p>
@@ -242,7 +245,7 @@
         </div>
       </div>
       <div class="service">
-        <div class="img" style="background-image:url('img/fasada.jpg')"></div>
+        <div class="img" style="background-image:url('img/fasada-pranje.jpg')"></div>
         <div class="body">
           <h3>🧱 Čiščenje fasad</h3>
           <p>Nizko- ali visokotlačno pranje umazanije, alg in plesni. Opcijsko nanos algicida/fungicida.</p>
@@ -250,7 +253,7 @@
         </div>
       </div>
       <div class="service">
-        <div class="img" style="background-image:url('img/okna-stavba.jpg')"></div>
+        <div class="img" style="background-image:url('img/okno-pranje.jpg')"></div>
         <div class="body">
           <h3>🪟 Pranje oken</h3>
           <p>Steklo, okvirji in police — stanovanja, hiše, izložbe in pisarne. Tudi na višini s teleskopskim sistemom.</p>
@@ -258,7 +261,7 @@
         </div>
       </div>
       <div class="service">
-        <div class="img" style="background-image:url('img/zaluzije-pisarna.jpg')"></div>
+        <div class="img" style="background-image:url('img/rolete.jpg')"></div>
         <div class="body">
           <h3>🎚️ Žaluzije in rolete</h3>
           <p>Ročno ali strojno čiščenje notranjih in zunanjih žaluzij ter rolet, tudi na težje dostopnih mestih.</p>
@@ -266,7 +269,7 @@
         </div>
       </div>
       <div class="service">
-        <div class="img" style="background-image:url('img/tlakovci-pot.jpg')"></div>
+        <div class="img" style="background-image:url('img/tlakovci.jpg')"></div>
         <div class="body">
           <h3>🧹 Tlakovci in dvorišča</h3>
           <p>Visokotlačno čiščenje tlakovcev, dovozov in poti pri hišah, blokih in poslovnih objektih.</p>
@@ -274,7 +277,7 @@
         </div>
       </div>
       <div class="service">
-        <div class="img" style="background-image:url('img/zlebovi-hisa.jpg')"></div>
+        <div class="img" style="background-image:url('img/zleb-led.jpg')"></div>
         <div class="body">
           <h3>🌧️ Čiščenje žlebov</h3>
           <p>Odmašitev in čiščenje žlebov ter odtokov — pred zimo in po jesenskem listju.</p>
@@ -282,7 +285,7 @@
         </div>
       </div>
       <div class="service">
-        <div class="img" style="background-image:url('img/zima-hisa.jpg')"></div>
+        <div class="img" style="background-image:url('img/sneg-streha.jpg')"></div>
         <div class="body">
           <h3>❄️ Sneg in led s streh</h3>
           <p>Nujne zimske intervencije — odstranjevanje snega in ledenih sveč, preden povzročijo škodo.</p>
@@ -365,20 +368,15 @@
       <h2>Pregleden orientacijski cenik</h2>
       <p>Končna cena je odvisna od velikosti, umazanosti in dostopnosti — zato je ogled brezplačen in ponudba brez obveznosti.</p>
     </div>
-    <div class="table-wrap">
-      <table>
-        <thead><tr><th>Storitev</th><th>Cena</th><th>Opomba</th></tr></thead>
-        <tbody>
-          <tr><td>Čiščenje strehe (mah, alge)</td><td class="p">od 5 €/m²</td><td>+ doplačilo za strme/visoke strehe</td></tr>
-          <tr><td>Čiščenje sončnih panelov</td><td class="p">od 1,8 €/m²</td><td>minimalna postavka 90 €</td></tr>
-          <tr><td>Čiščenje fasade</td><td class="p">od 4,5 €/m²</td><td>vključno z zaščitnim sredstvom po dogovoru</td></tr>
-          <tr><td>Pranje oken</td><td class="p">od 30 €/h</td><td>minimalna postavka 45 €</td></tr>
-          <tr><td>Žaluzije/rolete — notranje</td><td class="p">od 6 €/m²</td><td>zunanje od 8 €/m²</td></tr>
-          <tr><td>Tlakovci, dovozi, poti</td><td class="p">od 4,5 €/m²</td><td>popust pri večjih površinah</td></tr>
-          <tr><td>Čiščenje žlebov</td><td class="p">od 4 €/m</td><td>minimalna postavka 80 €</td></tr>
-          <tr><td>Sneg/led s strehe</td><td class="p">45–60 €/h</td><td>nujne intervencije po dogovoru</td></tr>
-        </tbody>
-      </table>
+    <div class="price-list">
+      <div class="price-row"><div class="name">Čiščenje strehe (mah, alge)<small>doplačilo za strme in visoke strehe</small></div><div class="p">od 5 €/m²</div></div>
+      <div class="price-row"><div class="name">Čiščenje sončnih panelov<small>minimalna postavka 90 €</small></div><div class="p">od 1,8 €/m²</div></div>
+      <div class="price-row"><div class="name">Čiščenje fasade<small>zaščitno sredstvo po dogovoru</small></div><div class="p">od 4,5 €/m²</div></div>
+      <div class="price-row"><div class="name">Pranje oken<small>minimalna postavka 45 €</small></div><div class="p">od 30 €/h</div></div>
+      <div class="price-row"><div class="name">Žaluzije in rolete<small>notranje od 6 €/m², zunanje od 8 €/m²</small></div><div class="p">od 6 €/m²</div></div>
+      <div class="price-row"><div class="name">Tlakovci, dovozi, poti<small>popust pri večjih površinah</small></div><div class="p">od 4,5 €/m²</div></div>
+      <div class="price-row"><div class="name">Čiščenje žlebov<small>minimalna postavka 80 €</small></div><div class="p">od 4 €/m</div></div>
+      <div class="price-row"><div class="name">Sneg in led s strehe<small>nujne intervencije po dogovoru</small></div><div class="p">45–60 €/h</div></div>
     </div>
     <p class="cenik-note">Vse cene so informativne in ne vključujejo DDV, ker nismo zavezanci za DDV (mali davčni zavezanec). Za bloke in poslovne objekte pripravimo ponudbo po meri.</p>
   </div>
@@ -392,10 +390,10 @@
       <p>Galerija se polni sproti — vsako opravljeno delo dokumentiramo s fotografijami pred in po čiščenju.</p>
     </div>
     <div class="gallery">
-      <div class="g" style="background-image:url('img/strehe.jpg')"><div class="label">Strehe — odstranjevanje mahu</div></div>
+      <div class="g" style="background-image:url('img/streha-mah.jpg')"><div class="label">Strehe — odstranjevanje mahu</div></div>
       <div class="g" style="background-image:url('img/solarni-paneli.jpg')"><div class="label">Sončne elektrarne</div></div>
-      <div class="g" style="background-image:url('img/zima-hisa.jpg')"><div class="label">Fasade in terase</div></div>
-      <div class="g" style="background-image:url('img/tlakovci-pot.jpg')"><div class="label">Tlakovci in poti</div></div>
+      <div class="g" style="background-image:url('img/fasada-pranje.jpg')"><div class="label">Fasade in terase</div></div>
+      <div class="g" style="background-image:url('img/tlakovci.jpg')"><div class="label">Tlakovci in poti</div></div>
     </div>
   </div>
 </section>
@@ -452,7 +450,8 @@
     </div>
     <div class="legal">
       360 Objekt, čiščenje objektov, Adis Beganović s.p. · [naslov] · Davčna št.: [SI‑XXXXXXXX] · Matična št.: [XXXXXXX]<br>
-      Nismo zavezanci za DDV. Fotografije na strani so simbolične (vir: Unsplash) — nadomestili jih bomo z lastnimi pred/po posnetki.
+      Nismo zavezanci za DDV. Fotografije so simbolične — nadomestili jih bomo z lastnimi pred/po posnetki.<br>
+      Foto: Wikimedia Commons — Acabashi (CC BY-SA 4.0), Gray Watson (CC BY-SA 3.0), Krr005 (CC BY-SA 4.0), Andrés Nieto Porras (CC BY-SA 2.0), XDAS123 (CC BY-SA 4.0), Mateusz Konieczny (CC0), Ad Meskens (CC BY-SA 4.0), Frank Kovalchek (CC BY 2.0); Unsplash (hero, sončna elektrarna).
     </div>
   </div>
 </footer>
