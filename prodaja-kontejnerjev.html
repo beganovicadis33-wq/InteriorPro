@@ -1,0 +1,794 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KontejnerPro | Prodaja in uvoz kontejnerjev</title>
+    <meta name="description" content="Prodaja novih in rabljenih ladijskih kontejnerjev ter uvoz po naročilu. Skladiščni, bivalni in hladilni kontejnerji z dostavo po vsej Sloveniji.">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --color-bg: #0b0d10;
+            --color-surface: #12151a;
+            --color-surface-2: #191d24;
+            --color-accent: #e8712a;
+            --color-accent-light: #f28b4b;
+            --color-steel: #7f96ab;
+            --color-text: #eef1f4;
+            --color-text-muted: #8a929c;
+            --color-text-dim: #5a6068;
+            --color-border: rgba(232, 113, 42, 0.18);
+            --font-display: 'Archivo', 'Arial Black', sans-serif;
+            --font-body: 'DM Sans', -apple-system, sans-serif;
+            --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        *, *::before, *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            font-size: 16px;
+        }
+
+        body {
+            font-family: var(--font-body);
+            background: var(--color-bg);
+            color: var(--color-text);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--color-bg); }
+        ::-webkit-scrollbar-thumb { background: var(--color-accent); border-radius: 3px; }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 clamp(1.5rem, 4vw, 3rem);
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(40px);
+            transition: opacity 0.8s var(--ease-out-expo), transform 0.8s var(--ease-out-expo);
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* ===== NAVIGATION ===== */
+        nav {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            z-index: 1000;
+            padding: 1.2rem 0;
+            transition: all 0.5s var(--ease-out-expo);
+        }
+        nav.scrolled {
+            background: rgba(11, 13, 16, 0.92);
+            backdrop-filter: blur(20px);
+            border-bottom: 1px solid var(--color-border);
+            padding: 0.8rem 0;
+        }
+        nav .container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .logo {
+            font-family: var(--font-display);
+            font-size: 1.4rem;
+            font-weight: 800;
+            color: var(--color-text);
+            text-decoration: none;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+        }
+        .logo span { color: var(--color-accent); }
+        .nav-links {
+            display: flex;
+            gap: 2.2rem;
+            list-style: none;
+            align-items: center;
+        }
+        .nav-links a {
+            color: var(--color-text-muted);
+            text-decoration: none;
+            font-size: 0.92rem;
+            font-weight: 500;
+            transition: color 0.3s;
+        }
+        .nav-links a:hover { color: var(--color-text); }
+        .nav-cta {
+            background: var(--color-accent);
+            color: #0b0d10 !important;
+            padding: 0.6rem 1.4rem;
+            border-radius: 4px;
+            font-weight: 700 !important;
+            transition: background 0.3s, transform 0.3s;
+        }
+        .nav-cta:hover {
+            background: var(--color-accent-light);
+            transform: translateY(-2px);
+        }
+        @media (max-width: 820px) {
+            .nav-links li:not(:last-child) { display: none; }
+        }
+
+        /* ===== HERO ===== */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            position: relative;
+            padding: 8rem 0 4rem;
+            background:
+                linear-gradient(180deg, rgba(11,13,16,0.55) 0%, rgba(11,13,16,0.92) 75%, var(--color-bg) 100%),
+                repeating-linear-gradient(90deg, #14181e 0 60px, #10141a 60px 120px);
+            overflow: hidden;
+        }
+        .hero::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(ellipse at 75% 20%, rgba(232, 113, 42, 0.13), transparent 55%);
+            pointer-events: none;
+        }
+        .hero-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            gap: 4rem;
+            align-items: center;
+            position: relative;
+        }
+        .hero-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--color-accent);
+            margin-bottom: 1.5rem;
+        }
+        .hero-tag::before {
+            content: '';
+            width: 32px;
+            height: 2px;
+            background: var(--color-accent);
+        }
+        .hero h1 {
+            font-family: var(--font-display);
+            font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+            font-weight: 800;
+            line-height: 1.08;
+            text-transform: uppercase;
+            letter-spacing: -0.5px;
+            margin-bottom: 1.5rem;
+        }
+        .hero h1 em {
+            font-style: normal;
+            color: var(--color-accent);
+        }
+        .hero p.lead {
+            font-size: 1.1rem;
+            color: var(--color-text-muted);
+            max-width: 520px;
+            margin-bottom: 2.5rem;
+        }
+        .hero-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.95rem 2rem;
+            border-radius: 4px;
+            font-family: var(--font-body);
+            font-size: 1rem;
+            font-weight: 700;
+            text-decoration: none;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s var(--ease-out-expo);
+        }
+        .btn-primary {
+            background: var(--color-accent);
+            color: #0b0d10;
+        }
+        .btn-primary:hover {
+            background: var(--color-accent-light);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(232, 113, 42, 0.3);
+        }
+        .btn-outline {
+            background: transparent;
+            color: var(--color-text);
+            border: 1px solid rgba(238, 241, 244, 0.25);
+        }
+        .btn-outline:hover {
+            border-color: var(--color-accent);
+            color: var(--color-accent);
+        }
+
+        /* Container illustration */
+        .hero-visual { position: relative; }
+        .hero-visual svg { width: 100%; height: auto; display: block; }
+        @media (max-width: 920px) {
+            .hero-grid { grid-template-columns: 1fr; }
+            .hero-visual { max-width: 480px; }
+        }
+
+        /* ===== STATS BAR ===== */
+        .stats-bar {
+            border-top: 1px solid var(--color-border);
+            border-bottom: 1px solid var(--color-border);
+            background: var(--color-surface);
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            text-align: center;
+        }
+        .stat {
+            padding: 2.2rem 1rem;
+            border-right: 1px solid var(--color-border);
+        }
+        .stat:last-child { border-right: none; }
+        .stat-number {
+            font-family: var(--font-display);
+            font-size: 2.2rem;
+            font-weight: 800;
+            color: var(--color-accent);
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            color: var(--color-text-muted);
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        @media (max-width: 720px) {
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .stat:nth-child(2) { border-right: none; }
+            .stat:nth-child(-n+2) { border-bottom: 1px solid var(--color-border); }
+        }
+
+        /* ===== SECTIONS ===== */
+        section { padding: 6rem 0; }
+        .section-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--color-accent);
+            margin-bottom: 1rem;
+        }
+        .section-tag::before {
+            content: '';
+            width: 32px;
+            height: 2px;
+            background: var(--color-accent);
+        }
+        .section-title {
+            font-family: var(--font-display);
+            font-size: clamp(1.8rem, 3.5vw, 2.6rem);
+            font-weight: 800;
+            text-transform: uppercase;
+            line-height: 1.15;
+            margin-bottom: 1rem;
+        }
+        .section-title em {
+            font-style: normal;
+            color: var(--color-accent);
+        }
+        .section-sub {
+            color: var(--color-text-muted);
+            max-width: 640px;
+            margin-bottom: 3.5rem;
+        }
+
+        /* ===== OFFER CARDS ===== */
+        .offer-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+        .offer-card {
+            background: var(--color-surface);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px;
+            padding: 2.2rem 1.8rem;
+            transition: transform 0.4s var(--ease-out-expo), border-color 0.4s;
+        }
+        .offer-card:hover {
+            transform: translateY(-6px);
+            border-color: var(--color-border);
+        }
+        .offer-icon {
+            width: 52px;
+            height: 52px;
+            border-radius: 6px;
+            background: rgba(232, 113, 42, 0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.4rem;
+            font-size: 1.5rem;
+        }
+        .offer-card h3 {
+            font-family: var(--font-display);
+            font-size: 1.15rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 0.7rem;
+        }
+        .offer-card p {
+            color: var(--color-text-muted);
+            font-size: 0.95rem;
+        }
+        @media (max-width: 920px) { .offer-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 600px) { .offer-grid { grid-template-columns: 1fr; } }
+
+        /* ===== DIMENSIONS TABLE ===== */
+        .dims { background: var(--color-surface); border-top: 1px solid var(--color-border); border-bottom: 1px solid var(--color-border); }
+        .table-wrap { overflow-x: auto; }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 680px;
+        }
+        th, td {
+            padding: 1rem 1.2rem;
+            text-align: left;
+            border-bottom: 1px solid rgba(255,255,255,0.07);
+            white-space: nowrap;
+        }
+        th {
+            font-family: var(--font-display);
+            font-size: 0.8rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--color-accent);
+        }
+        td { color: var(--color-text-muted); font-size: 0.95rem; }
+        td:first-child { color: var(--color-text); font-weight: 600; }
+        tr:hover td { background: rgba(232, 113, 42, 0.04); }
+        .table-note {
+            margin-top: 1.2rem;
+            font-size: 0.85rem;
+            color: var(--color-text-dim);
+        }
+
+        /* ===== PROCESS ===== */
+        .process-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+        }
+        .step {
+            position: relative;
+            padding: 2rem 1.6rem;
+            background: var(--color-surface);
+            border: 1px solid rgba(255,255,255,0.06);
+            border-radius: 8px;
+        }
+        .step-num {
+            font-family: var(--font-display);
+            font-size: 2.6rem;
+            font-weight: 800;
+            color: transparent;
+            -webkit-text-stroke: 1.5px var(--color-accent);
+            line-height: 1;
+            margin-bottom: 1rem;
+        }
+        .step h3 {
+            font-family: var(--font-display);
+            font-size: 1.05rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-bottom: 0.6rem;
+        }
+        .step p { color: var(--color-text-muted); font-size: 0.92rem; }
+        @media (max-width: 920px) { .process-grid { grid-template-columns: repeat(2, 1fr); } }
+        @media (max-width: 560px) { .process-grid { grid-template-columns: 1fr; } }
+
+        /* ===== ADVANTAGES ===== */
+        .adv-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1.2rem;
+        }
+        .adv {
+            display: flex;
+            gap: 1.1rem;
+            align-items: flex-start;
+            padding: 1.5rem;
+            background: var(--color-surface);
+            border-left: 3px solid var(--color-accent);
+            border-radius: 0 8px 8px 0;
+        }
+        .adv-check {
+            flex-shrink: 0;
+            width: 26px; height: 26px;
+            border-radius: 50%;
+            background: rgba(232, 113, 42, 0.15);
+            color: var(--color-accent);
+            display: flex; align-items: center; justify-content: center;
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+        .adv h3 { font-size: 1rem; font-weight: 700; margin-bottom: 0.3rem; }
+        .adv p { color: var(--color-text-muted); font-size: 0.92rem; }
+        @media (max-width: 720px) { .adv-grid { grid-template-columns: 1fr; } }
+
+        /* ===== CTA ===== */
+        .cta-section {
+            background:
+                radial-gradient(ellipse at 50% 0%, rgba(232, 113, 42, 0.12), transparent 60%),
+                var(--color-surface);
+            border-top: 1px solid var(--color-border);
+            text-align: center;
+        }
+        .cta-section .section-title { max-width: 720px; margin: 0 auto 1rem; }
+        .cta-section p { color: var(--color-text-muted); max-width: 560px; margin: 0 auto 2.5rem; }
+        .cta-contacts {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 2rem;
+        }
+        .contact-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.7rem 1.4rem;
+            border: 1px solid rgba(255,255,255,0.12);
+            border-radius: 100px;
+            color: var(--color-text-muted);
+            text-decoration: none;
+            font-size: 0.95rem;
+            transition: border-color 0.3s, color 0.3s;
+        }
+        .contact-chip:hover { border-color: var(--color-accent); color: var(--color-text); }
+
+        /* ===== FOOTER ===== */
+        footer {
+            padding: 2.5rem 0;
+            border-top: 1px solid rgba(255,255,255,0.07);
+            text-align: center;
+            color: var(--color-text-dim);
+            font-size: 0.85rem;
+        }
+    </style>
+</head>
+<body>
+
+<nav id="navbar">
+    <div class="container">
+        <a href="#" class="logo">Kontejner<span>Pro</span></a>
+        <ul class="nav-links">
+            <li><a href="#ponudba">Ponudba</a></li>
+            <li><a href="#dimenzije">Dimenzije</a></li>
+            <li><a href="#uvoz">Uvoz</a></li>
+            <li><a href="#prednosti">Prednosti</a></li>
+            <li><a href="#kontakt" class="nav-cta">Povpraševanje</a></li>
+        </ul>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="container hero-grid">
+        <div>
+            <div class="hero-tag">Prodaja &amp; uvoz</div>
+            <h1>Ladijski kontejnerji <em>na zalogi</em> in po naročilu</h1>
+            <p class="lead">Prodajamo nove in rabljene ladijske kontejnerje ter jih uvažamo po naročilu — skladiščne, bivalne in hladilne. Z dostavo na vašo lokacijo po vsej Sloveniji in EU.</p>
+            <div class="hero-actions">
+                <a href="#kontakt" class="btn btn-primary">Pošljite povpraševanje</a>
+                <a href="#ponudba" class="btn btn-outline">Oglejte si ponudbo</a>
+            </div>
+        </div>
+        <div class="hero-visual">
+            <svg viewBox="0 0 520 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ilustracija ladijskih kontejnerjev">
+                <!-- back container -->
+                <g opacity="0.55">
+                    <rect x="120" y="40" width="340" height="110" rx="4" fill="#233040"/>
+                    <g stroke="#31445c" stroke-width="4">
+                        <line x1="145" y1="44" x2="145" y2="146"/><line x1="175" y1="44" x2="175" y2="146"/>
+                        <line x1="205" y1="44" x2="205" y2="146"/><line x1="235" y1="44" x2="235" y2="146"/>
+                        <line x1="265" y1="44" x2="265" y2="146"/><line x1="295" y1="44" x2="295" y2="146"/>
+                        <line x1="325" y1="44" x2="325" y2="146"/><line x1="355" y1="44" x2="355" y2="146"/>
+                        <line x1="385" y1="44" x2="385" y2="146"/><line x1="415" y1="44" x2="415" y2="146"/>
+                    </g>
+                    <rect x="120" y="40" width="14" height="110" fill="#2c3c52"/>
+                    <rect x="446" y="40" width="14" height="110" fill="#2c3c52"/>
+                </g>
+                <!-- front container -->
+                <g>
+                    <rect x="60" y="160" width="400" height="130" rx="4" fill="#c85f1f"/>
+                    <g stroke="#a54d16" stroke-width="5">
+                        <line x1="90" y1="165" x2="90" y2="285"/><line x1="125" y1="165" x2="125" y2="285"/>
+                        <line x1="160" y1="165" x2="160" y2="285"/><line x1="195" y1="165" x2="195" y2="285"/>
+                        <line x1="230" y1="165" x2="230" y2="285"/><line x1="265" y1="165" x2="265" y2="285"/>
+                        <line x1="300" y1="165" x2="300" y2="285"/><line x1="335" y1="165" x2="335" y2="285"/>
+                        <line x1="370" y1="165" x2="370" y2="285"/><line x1="405" y1="165" x2="405" y2="285"/>
+                    </g>
+                    <rect x="60" y="160" width="16" height="130" fill="#e8712a"/>
+                    <rect x="444" y="160" width="16" height="130" fill="#e8712a"/>
+                    <!-- corner castings -->
+                    <rect x="56" y="156" width="14" height="14" rx="2" fill="#3a3f45"/>
+                    <rect x="450" y="156" width="14" height="14" rx="2" fill="#3a3f45"/>
+                    <rect x="56" y="284" width="14" height="14" rx="2" fill="#3a3f45"/>
+                    <rect x="450" y="284" width="14" height="14" rx="2" fill="#3a3f45"/>
+                    <!-- door bars -->
+                    <line x1="424" y1="168" x2="424" y2="284" stroke="#f2f2f2" stroke-width="4"/>
+                    <line x1="436" y1="168" x2="436" y2="284" stroke="#f2f2f2" stroke-width="4"/>
+                    <text x="86" y="235" font-family="Arial, sans-serif" font-size="22" font-weight="bold" fill="rgba(255,255,255,0.85)" letter-spacing="2">KONTEJNERPRO</text>
+                    <text x="86" y="262" font-family="Arial, sans-serif" font-size="12" fill="rgba(255,255,255,0.55)" letter-spacing="1">20FT · MAX GROSS 30.480 KG</text>
+                </g>
+                <!-- ground -->
+                <line x1="20" y1="298" x2="500" y2="298" stroke="#2a2f36" stroke-width="3"/>
+            </svg>
+        </div>
+    </div>
+</section>
+
+<section class="stats-bar" style="padding:0;">
+    <div class="container">
+        <div class="stats-grid">
+            <div class="stat"><div class="stat-number" data-count="500">0</div><div class="stat-label">Prodanih kontejnerjev</div></div>
+            <div class="stat"><div class="stat-number" data-count="12">0</div><div class="stat-label">Tipov na zalogi</div></div>
+            <div class="stat"><div class="stat-number" data-count="10">0</div><div class="stat-label">Dni do dobave</div></div>
+            <div class="stat"><div class="stat-number" data-count="5">0</div><div class="stat-label">Let garancije*</div></div>
+        </div>
+    </div>
+</section>
+
+<section id="ponudba">
+    <div class="container">
+        <div class="reveal">
+            <div class="section-tag">Ponudba</div>
+            <h2 class="section-title">Kontejnerji za <em>vsako</em> potrebo</h2>
+            <p class="section-sub">Na zalogi imamo najbolj iskane tipe in dimenzije, vse ostalo pa uvozimo po naročilu — novo ali rabljeno, v pregledanem in certificiranem stanju.</p>
+        </div>
+        <div class="offer-grid">
+            <div class="offer-card reveal">
+                <div class="offer-icon">📦</div>
+                <h3>Skladiščni kontejnerji</h3>
+                <p>Novi (»one-trip«) in rabljeni ladijski kontejnerji 10 ft, 20 ft in 40 ft. Vodotesni, primerni za skladiščenje orodja, materiala in blaga.</p>
+            </div>
+            <div class="offer-card reveal">
+                <div class="offer-icon">🏠</div>
+                <h3>Bivalni kontejnerji</h3>
+                <p>Izolirani bivalni kontejnerji z okni, vrati in elektro inštalacijo. Primerni za pisarne, gradbišča, vratarnice in začasne objekte.</p>
+            </div>
+            <div class="offer-card reveal">
+                <div class="offer-icon">❄️</div>
+                <h3>Hladilni kontejnerji</h3>
+                <p>Reefer kontejnerji z agregatom za temperaturni režim od −25 °C do +25 °C. Idealni za živila, farmacijo in sezonsko skladiščenje.</p>
+            </div>
+            <div class="offer-card reveal">
+                <div class="offer-icon">🔓</div>
+                <h3>Open top &amp; flat rack</h3>
+                <p>Posebne izvedbe za tovore nestandardnih dimenzij — odprta streha ali zložljive stranice za strojno opremo in gradbene elemente.</p>
+            </div>
+            <div class="offer-card reveal">
+                <div class="offer-icon">🔧</div>
+                <h3>Predelave po meri</h3>
+                <p>Vrata, okna, prezračevanje, izolacija, elektrika, police in barvanje v barvi po izbiri. Kontejner prilagodimo vašemu namenu.</p>
+            </div>
+            <div class="offer-card reveal">
+                <div class="offer-icon">🚚</div>
+                <h3>Dostava in postavitev</h3>
+                <p>Organiziramo prevoz s kamionom z dvigalom (»hiab«) in postavitev na pripravljeno podlago kjerkoli v Sloveniji ter sosednjih državah.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="dims" id="dimenzije">
+    <div class="container">
+        <div class="reveal">
+            <div class="section-tag">Dimenzije</div>
+            <h2 class="section-title">Standardne <em>mere</em> kontejnerjev</h2>
+            <p class="section-sub">Zunanje in notranje mere standardnih ISO ladijskih kontejnerjev. Na voljo tudi high-cube (HC) izvedbe z dodatnimi 30 cm višine.</p>
+        </div>
+        <div class="table-wrap reveal">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tip</th>
+                        <th>Zunanje mere (D × Š × V)</th>
+                        <th>Notranje mere (D × Š × V)</th>
+                        <th>Prostornina</th>
+                        <th>Nosilnost</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>10 ft</td>
+                        <td>2,99 × 2,44 × 2,59 m</td>
+                        <td>2,83 × 2,35 × 2,39 m</td>
+                        <td>16 m³</td>
+                        <td>9.000 kg</td>
+                    </tr>
+                    <tr>
+                        <td>20 ft</td>
+                        <td>6,06 × 2,44 × 2,59 m</td>
+                        <td>5,90 × 2,35 × 2,39 m</td>
+                        <td>33 m³</td>
+                        <td>28.200 kg</td>
+                    </tr>
+                    <tr>
+                        <td>20 ft HC</td>
+                        <td>6,06 × 2,44 × 2,90 m</td>
+                        <td>5,90 × 2,35 × 2,69 m</td>
+                        <td>37 m³</td>
+                        <td>28.200 kg</td>
+                    </tr>
+                    <tr>
+                        <td>40 ft</td>
+                        <td>12,19 × 2,44 × 2,59 m</td>
+                        <td>12,03 × 2,35 × 2,39 m</td>
+                        <td>67 m³</td>
+                        <td>26.700 kg</td>
+                    </tr>
+                    <tr>
+                        <td>40 ft HC</td>
+                        <td>12,19 × 2,44 × 2,90 m</td>
+                        <td>12,03 × 2,35 × 2,69 m</td>
+                        <td>76 m³</td>
+                        <td>26.580 kg</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+        <p class="table-note reveal">Mere so informativne in se lahko med proizvajalci minimalno razlikujejo. Za točne specifikacije posameznega kontejnerja nas kontaktirajte.</p>
+    </div>
+</section>
+
+<section id="uvoz">
+    <div class="container">
+        <div class="reveal">
+            <div class="section-tag">Uvoz po naročilu</div>
+            <h2 class="section-title">Od povpraševanja do <em>dostave</em> v 4 korakih</h2>
+            <p class="section-sub">Kontejnerje uvažamo neposredno od preverjenih dobaviteljev prek pristanišča Koper. Za vas uredimo celoten postopek — od nakupa do carinjenja in prevoza.</p>
+        </div>
+        <div class="process-grid">
+            <div class="step reveal">
+                <div class="step-num">01</div>
+                <h3>Povpraševanje</h3>
+                <p>Sporočite tip, dimenzijo, stanje (novo/rabljeno) in lokacijo dostave. V 24 urah prejmete ponudbo s končno ceno.</p>
+            </div>
+            <div class="step reveal">
+                <div class="step-num">02</div>
+                <h3>Naročilo in uvoz</h3>
+                <p>Po potrditvi ponudbe kontejner rezerviramo pri dobavitelju ali naročimo uvoz. Ves čas vas obveščamo o statusu pošiljke.</p>
+            </div>
+            <div class="step reveal">
+                <div class="step-num">03</div>
+                <h3>Pregled in carinjenje</h3>
+                <p>Vsak kontejner pred prevzemom pregledamo (CSC ploščica, tesnost, vrata). Uvozne in carinske formalnosti uredimo mi.</p>
+            </div>
+            <div class="step reveal">
+                <div class="step-num">04</div>
+                <h3>Dostava</h3>
+                <p>Kontejner dostavimo s kamionom z dvigalom in ga postavimo na vašo pripravljeno podlago. Plačilo po prevzemu.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="dims" id="prednosti">
+    <div class="container">
+        <div class="reveal">
+            <div class="section-tag">Prednosti</div>
+            <h2 class="section-title">Zakaj kupiti <em>pri nas?</em></h2>
+        </div>
+        <div class="adv-grid">
+            <div class="adv reveal">
+                <div class="adv-check">✓</div>
+                <div>
+                    <h3>Direkten uvoz — brez posrednikov</h3>
+                    <p>Kupujemo neposredno pri proizvajalcih in ladijskih družbah, zato so cene nižje, dobavni roki pa krajši.</p>
+                </div>
+            </div>
+            <div class="adv reveal">
+                <div class="adv-check">✓</div>
+                <div>
+                    <h3>Pregledani in certificirani kontejnerji</h3>
+                    <p>Vsak kontejner pred prodajo pregledamo. Rabljeni kontejnerji so vodotesni (»wind &amp; watertight«), novi imajo veljavno CSC ploščico.</p>
+                </div>
+            </div>
+            <div class="adv reveal">
+                <div class="adv-check">✓</div>
+                <div>
+                    <h3>Vse na enem mestu</h3>
+                    <p>Nakup, uvoz, carinjenje, predelava in dostava — celoten postopek uredimo za vas z enim kontaktom.</p>
+                </div>
+            </div>
+            <div class="adv reveal">
+                <div class="adv-check">✓</div>
+                <div>
+                    <h3>Odkup in najem</h3>
+                    <p>Poleg prodaje kontejnerje tudi odkupujemo in oddajamo v kratkoročni ali dolgoročni najem.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section class="cta-section" id="kontakt">
+    <div class="container reveal">
+        <div class="section-tag" style="justify-content:center; display:flex;">Kontakt</div>
+        <h2 class="section-title">Pošljite <em>povpraševanje</em> in prejmite ponudbo v 24 urah</h2>
+        <p>Sporočite nam, kakšen kontejner potrebujete — tip, dimenzijo, stanje in lokacijo dostave — in pripravili vam bomo ponudbo s končno ceno, vključno z dostavo.</p>
+        <a href="mailto:info@kontejnerpro.si?subject=Povpra%C5%A1evanje%20za%20kontejner" class="btn btn-primary">Pošljite e-povpraševanje</a>
+        <div class="cta-contacts">
+            <a href="mailto:info@kontejnerpro.si" class="contact-chip">✉ info@kontejnerpro.si</a>
+            <a href="tel:+38640000000" class="contact-chip">✆ +386 40 000 000</a>
+            <span class="contact-chip">📍 Slovenija · dostava po vsej EU</span>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        © 2026 KontejnerPro — prodaja in uvoz kontejnerjev. Vse pravice pridržane.
+    </div>
+</footer>
+
+<script>
+    // Nav scroll state
+    const navbar = document.getElementById('navbar');
+    window.addEventListener('scroll', () => {
+        navbar.classList.toggle('scrolled', window.scrollY > 40);
+    });
+
+    // Reveal on scroll
+    const revealObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                revealObserver.unobserve(entry.target);
+            }
+        });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+    // Animated counters
+    const counterObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+            if (!entry.isIntersecting) return;
+            const el = entry.target;
+            const target = parseInt(el.dataset.count, 10);
+            const duration = 1400;
+            const start = performance.now();
+            const tick = (now) => {
+                const p = Math.min((now - start) / duration, 1);
+                el.textContent = Math.round(target * (1 - Math.pow(1 - p, 3))).toLocaleString('sl-SI') + (p === 1 && target >= 100 ? '+' : '');
+                if (p < 1) requestAnimationFrame(tick);
+            };
+            requestAnimationFrame(tick);
+            counterObserver.unobserve(el);
+        });
+    }, { threshold: 0.5 });
+    document.querySelectorAll('.stat-number').forEach(el => counterObserver.observe(el));
+</script>
+
+</body>
+</html>
