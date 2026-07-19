@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="sl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Poslovni načrt | Zimski servis čiščenja</title>
+<style>
+  :root{
+    --bg:#0b0f14;
+    --surface:#121821;
+    --surface-2:#1a222e;
+    --border:rgba(255,255,255,0.08);
+    --text:#eef2f6;
+    --text-muted:#8f9bab;
+    --text-dim:#5c6779;
+    --accent:#38bdf8;
+    --accent-bg:rgba(56,189,248,0.12);
+    --good:#34d399;
+    --good-bg:rgba(52,211,153,0.12);
+    --warn:#fbbf24;
+    --warn-bg:rgba(251,191,36,0.12);
+    --radius:14px;
+    --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+  html{font-size:16px;scroll-behavior:smooth;}
+  body{
+    font-family:var(--font);
+    background:radial-gradient(circle at 20% -10%, #14202b 0%, var(--bg) 45%), var(--bg);
+    color:var(--text);
+    line-height:1.6;
+    padding-bottom:4rem;
+  }
+  a{color:var(--accent);}
+  .container{max-width:1080px;margin:0 auto;padding:0 1.25rem;}
+
+  header.top{
+    padding:3rem 0 2rem;
+    border-bottom:1px solid var(--border);
+    margin-bottom:2.5rem;
+    background:linear-gradient(180deg, rgba(56,189,248,0.08), transparent);
+  }
+  header.top .eyebrow{color:var(--accent);text-transform:uppercase;letter-spacing:0.12em;font-size:0.78rem;font-weight:700;}
+  header.top h1{font-size:clamp(1.8rem,4vw,2.6rem);font-weight:800;letter-spacing:-0.02em;margin-top:0.6rem;}
+  header.top p{color:var(--text-muted);margin-top:0.75rem;font-size:1.05rem;max-width:640px;}
+
+  nav.toc{
+    display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:1.75rem;
+  }
+  nav.toc a{
+    background:var(--surface-2);border:1px solid var(--border);color:var(--text-muted);
+    padding:0.4rem 0.8rem;border-radius:999px;font-size:0.82rem;text-decoration:none;font-weight:600;
+  }
+  nav.toc a:hover{color:var(--text);border-color:var(--accent);}
+
+  section{margin-bottom:3rem;}
+  section h2{
+    font-size:1.4rem;font-weight:800;letter-spacing:-0.01em;margin-bottom:0.4rem;
+    display:flex;align-items:center;gap:0.6rem;
+  }
+  section h2 .num{
+    display:inline-flex;align-items:center;justify-content:center;
+    width:1.9rem;height:1.9rem;border-radius:8px;background:var(--accent-bg);color:var(--accent);
+    font-size:0.9rem;font-weight:800;flex:none;
+  }
+  section > p.lead{color:var(--text-muted);margin-bottom:1.25rem;max-width:760px;}
+
+  .card{
+    background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+    padding:1.5rem;margin-bottom:1rem;
+  }
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:1rem;}
+  .grid .card{margin-bottom:0;}
+  .grid h3{font-size:1rem;font-weight:700;margin-bottom:0.4rem;}
+  .grid p{color:var(--text-muted);font-size:0.92rem;}
+
+  table{width:100%;border-collapse:collapse;background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;}
+  thead th{
+    background:var(--surface-2);text-align:left;padding:0.75rem 1rem;font-size:0.8rem;
+    text-transform:uppercase;letter-spacing:0.04em;color:var(--text-muted);border-bottom:1px solid var(--border);
+  }
+  tbody td{padding:0.75rem 1rem;border-bottom:1px solid var(--border);font-size:0.94rem;}
+  tbody tr:last-child td{border-bottom:none;}
+  td.price{color:var(--good);font-weight:700;white-space:nowrap;}
+  td.num{color:var(--text-dim);font-size:0.82rem;}
+  .table-wrap{overflow-x:auto;margin-bottom:0.6rem;}
+  .source-note{color:var(--text-dim);font-size:0.8rem;margin-top:0.5rem;}
+
+  .badge{display:inline-block;padding:0.2rem 0.55rem;border-radius:6px;font-size:0.72rem;font-weight:700;letter-spacing:0.02em;}
+  .badge.good{background:var(--good-bg);color:var(--good);}
+  .badge.warn{background:var(--warn-bg);color:var(--warn);}
+  .badge.accent{background:var(--accent-bg);color:var(--accent);}
+
+  ul.list, ol.list{padding-left:1.3rem;color:var(--text-muted);}
+  ul.list li, ol.list li{margin-bottom:0.5rem;}
+  ul.list li strong, ol.list li strong{color:var(--text);}
+
+  .timeline{border-left:2px solid var(--border);padding-left:1.25rem;margin-left:0.4rem;}
+  .timeline .step{margin-bottom:1.4rem;position:relative;}
+  .timeline .step::before{
+    content:'';position:absolute;left:-1.56rem;top:0.25rem;width:10px;height:10px;border-radius:50%;
+    background:var(--accent);
+  }
+  .timeline .step h4{font-size:0.98rem;font-weight:700;margin-bottom:0.25rem;}
+  .timeline .step p{color:var(--text-muted);font-size:0.9rem;}
+
+  .callout{
+    background:var(--warn-bg);border:1px solid rgba(251,191,36,0.3);border-radius:var(--radius);
+    padding:1.1rem 1.3rem;color:var(--text);font-size:0.92rem;
+  }
+  .callout strong{color:var(--warn);}
+
+  footer{border-top:1px solid var(--border);margin-top:3rem;padding-top:1.5rem;color:var(--text-dim);font-size:0.85rem;}
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header class="top">
+    <div class="eyebrow">Osebni poslovni načrt</div>
+    <h1>Zimski servis čiščenja — strehe, sončni paneli, fasade, okna, žaluzije, tlakovci</h1>
+    <p>Delovni dokument za zagon s.p. dejavnosti čiščenja stavb v Sloveniji: vozilo VW Caddy Maxi, oprema, cenik po slovenskem trgu (2026) in strategija, kako se prodati strankam.</p>
+    <nav class="toc">
+      <a href="#povzetek">Povzetek</a>
+      <a href="#storitve">Storitve</a>
+      <a href="#sezona">Zimska strategija</a>
+      <a href="#cenik">Cenik</a>
+      <a href="#trg">Ciljni trg</a>
+      <a href="#prodaja">Kako se prodati</a>
+      <a href="#oprema">Oprema in stroški</a>
+      <a href="#pravno">Pravna ureditev</a>
+    </nav>
+  </header>
+
+  <section id="povzetec">
+    <h2><span class="num">1</span>Povzetec</h2>
+    <p class="lead">Storitev zunanjega in vertikalnega čiščenja stavb (strehe, sončne elektrarne, fasade, okna, žaluzije/rolete, tlakovci) za zasebne hiše, večstanovanjske bloke (upravniki, etažni lastniki) in poslovne stavbe. Konkurenca je v Sloveniji razdrobljena — veliko manjših s.p.-jev in nekaj večjih verig (Sureclean, Weclean, CleanEffect, Omisli mreža ponudnikov). Prostor za vstop obstaja predvsem tam, kjer konkurenti niso specializirani ali profesionalno predstavljeni.</p>
+    <div class="grid">
+      <div class="card"><h3>Ključna prednost</h3><p>Ena ekipa, en klic za celotno zunanjost stavbe (streha + paneli + fasada + okna + dvorišče) — stranki ni treba klicati 4 različnih izvajalcev.</p></div>
+      <div class="card"><h3>Prvo leto</h3><p>Fokus na 2–3 storitve, kjer je vstopna ovira nizka (okna, sončni paneli, žlebovi), medtem ko se gradi ekipa, oprema in reference za fasade/strehe.</p></div>
+      <div class="card"><h3>Vozilo</h3><p>VW Caddy Maxi kot mobilna baza — prostor za visokotlačni čistilec, vodni rezervoar, teleskopske palice in lestve/opremo za delo na višini.</p></div>
+    </div>
+  </section>
+
+  <section id="storitve">
+    <h2><span class="num">2</span>Nabor storitev</h2>
+    <div class="grid">
+      <div class="card"><h3>🏠 Čiščenje streh</h3><p>Odstranjevanje mahu, alg in lišajev, po potrebi zaščitni premaz proti ponovni rasti.</p></div>
+      <div class="card"><h3>☀️ Sončni paneli</h3><p>Čiščenje modulov brez praskanja (mehka krtača + demineralizirana voda) — obnovi izkoristek elektrarne.</p></div>
+      <div class="card"><h3>🧱 Fasade</h3><p>Nizko- ali visokotlačno čiščenje umazanije, alg, plesni; opcijsko algicid/fungicid.</p></div>
+      <div class="card"><h3>🪟 Okna</h3><p>Pranje stekla, okvirjev in polic — stanovanja, hiše, poslovni prostori (izložbe, pisarne).</p></div>
+      <div class="card"><h3>🎚️ Žaluzije in rolete</h3><p>Ročno ali strojno čiščenje zunanjih in notranjih žaluzij/rolet, tudi na višini.</p></div>
+      <div class="card"><h3>🧹 Tlakovci in poti</h3><p>Visokotlačno čiščenje dvorišč, pločnikov in dovozov pri hišah, blokih in poslovnih stavbah.</p></div>
+      <div class="card"><h3>🌧️ Žlebovi</h3><p>Odmašitev in čiščenje žlebov pred zamrznitvijo — pogosto naročeno skupaj s streho.</p></div>
+      <div class="card"><h3>❄️ Odstranjevanje snega/ledu s streh</h3><p>Visokovredna zimska storitev — preprečuje poškodbe strehe in podor ledenih sveč, plačuje se po intervenciji.</p></div>
+    </div>
+  </section>
+
+  <section id="sezona">
+    <h2><span class="num">3</span>Zimska strategija — kaj dejansko deluje pozimi</h2>
+    <p class="lead">Pomembno tehnično dejstvo: visokotlačno pranje fasad in tlakovcev pri temperaturah okoli in pod 0 °C ni priporočljivo — voda lahko zamrzne v porah materiala in ga poškoduje, poleg tega se na tleh naredi led (varnostno tveganje). Zato "zimski" posel ni dobesedno vse-storitveno pozimi, ampak kombinacija:</p>
+    <div class="grid">
+      <div class="card">
+        <h3><span class="badge good">Deluje pozimi</span></h3>
+        <p><strong>Notranje čiščenje oken in žaluzij</strong> (temperaturno neodvisno), <strong>čiščenje sončnih panelov</strong> (nizko zimsko sonce = izkoristek šteje), <strong>čiščenje/odmašitev žlebov</strong> pred zmrzaljo, <strong>odstranjevanje snega in ledu s streh</strong> — to je najbolj poplačana in najbolj "zimska" storitev.</p>
+      </div>
+      <div class="card">
+        <h3><span class="badge accent">Prodaja zdaj, izvedba spomladi</span></h3>
+        <p><strong>Fasade in tlakovci</strong> so poletna/pomladna storitev. Pozimi je idealen čas za sklepanje pogodb in rezervacij za marec–maj, ko konkurenca še ne oglašuje — ti pa imaš že poln koledar.</p>
+      </div>
+    </div>
+    <div class="callout" style="margin-top:1rem;">
+      <strong>Praktični nasvet:</strong> pozicioniraj se kot <em>"zimski specialist za strehe in sončne elektrarne"</em>, s tem pridobiš stranke in zaupanje, nato jim jeseni/pomladi naravno prodaš še fasado, okna in dvorišče. Ena stranka = več storitev čez leto = stabilnejši prihodek.
+    </div>
+  </section>
+
+  <section id="cenik">
+    <h2><span class="num">4</span>Cenik — realne cene slovenskega trga (2026)</h2>
+    <p class="lead">Povzetek na podlagi javno dostopnih cenikov (Omisli.si, Mojmojster, Sureclean, Weclean, Wilio, CleanEffect). Priporočena lastna cena je postavljena v srednji do zgornji del razpona — nizka cena v tej panogi običajno pomeni nezavarovano, neprofesionalno ekipo, kar ni tvoj cilj.
+
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Storitev</th><th>Tržni razpon</th><th>Priporočena cena</th><th>Opomba</th></tr></thead>
+      <tbody>
+        <tr><td>Čiščenje fasade</td><td class="num">2,7 € – 6 €/m²</td><td class="price">4,5 €/m²</td><td class="num">+doplačilo za oder/dvigalo nad 2 nadstropji</td></tr>
+        <tr><td>Čiščenje strehe (mah, alge)</td><td class="num">2,5 € – 9,6 €/m²</td><td class="price">5 €/m²</td><td class="num">+30–50 % za strme/visoke strehe</td></tr>
+        <tr><td>Čiščenje sončnih panelov</td><td class="num">1 € – 2,5 €/m²</td><td class="price">1,8 €/m² · min. 90 €</td><td class="num">min. postavka za izvoz ekipe</td></tr>
+        <tr><td>Čiščenje oken (stan./hiša)</td><td class="num">~28 €/h ali 4–6 €/okno</td><td class="price">30 €/h · min. 45 €</td><td class="num">ali pavšal za manjše stanovanje</td></tr>
+        <tr><td>Žaluzije/rolete — notranje</td><td class="num">~5 €/m²</td><td class="price">6 €/m²</td><td class="num">+100 % pri višini 3–6 m</td></tr>
+        <tr><td>Žaluzije/rolete — zunanje</td><td class="num">~7 €/m²</td><td class="price">8 €/m²</td><td class="num">+100 % pri višini 3–6 m</td></tr>
+        <tr><td>Tlakovci, dvorišča, poti</td><td class="num">1,5 € – 8,4 €/m²</td><td class="price">4,5 €/m²</td><td class="num">popust pri velikih površinah (bloki)</td></tr>
+        <tr><td>Čiščenje žlebov</td><td class="num">1,5 € – 4,9 €/tekoči m</td><td class="price">4 €/m · min. 80 €</td><td class="num">180–300 € za tipično hišo (20–25 m)</td></tr>
+        <tr><td>Odstranjevanje snega/ledu s strehe</td><td class="num">po ponudbi</td><td class="price">45–60 €/h</td><td class="num">nujne intervencije +30–50 %</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="source-note">Viri: Omisli.si (fasade, strehe, paneli, tlakovci, žlebovi 2026), Primerjam.si (okna), ciscenje-stekel.si (žaluzije), Mojmojster.net. Cene so izhodišče — prilagodi jih po pridobitvi prvih 10–15 realnih ponudb/naročil.</p>
+  </section>
+
+  <section id="trg">
+    <h2><span class="num">5</span>Ciljni trg — kje je denar</h2>
+    <div class="grid">
+      <div class="card">
+        <h3>1. Upravniki večstanovanjskih blokov</h3>
+        <p>Največji in najbolj stabilen segment. En upravnik upravlja več blokov → ena pogodba = ponavljajoča se dela (fasade, žlebovi, skupni tlakovci) vsako leto. Ključno: registriraj se pri lokalnih upravniških podjetjih (SPL, Nepremičnine Celje, GEN-I upravljanje ipd.) kot potrjen izvajalec.</p>
+      </div>
+      <div class="card">
+        <h3>2. Zasebne hiše z lastniki sončnih elektrarn</h3>
+        <p>V Sloveniji hitro raste število malih SE (do 11/50 kW). Lastniki so tehnično ozaveščeni, pripravljeni plačati za izkoristek — odličen "vstopni" segment za zimo.</p>
+      </div>
+      <div class="card">
+        <h3>3. Poslovne stavbe / lokali</h3>
+        <p>Trgovine, pisarne, salon-i — redno čiščenje izložb/oken (mesečna pogodba) + sezonsko fasade/strehe. Nižja konkurenca, ker manjši izvajalci pogosto ne pokrivajo poslovnega segmenta.</p>
+      </div>
+      <div class="card">
+        <h3>4. Zasebne hiše — kompletna zunanjost</h3>
+        <p>Klasična ciljna skupina, a najbolj konkurenčna. Tu prodajaš "vse na enkrat" paket namesto posamezne storitve, da se izogneš neposredni primerjavi cen po m².</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="prodaja">
+    <h2><span class="num">6</span>Kako se prodati — pozicioniranje in trženje</h2>
+    <p class="lead">V panogi, kjer je večina konkurentov en človek z visokotlačnim čistilcem in oglasom na Bolha.com, zmagaš z zaupanjem in profesionalnostjo — ne z najnižjo ceno.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h3>📸 Dokazi, ne obljube</h3>
+        <p>Pred/po fotografije in kratki video posnetki (Instagram/TikTok Reels) vsakega posla. To je najmočnejše orodje v tej panogi — ljudje kupujejo, ko vidijo rezultat.</p>
+      </div>
+      <div class="card">
+        <h3>🛡️ Zavarovanje in varnost na prvem mestu</h3>
+        <p>Poudari zavarovanje odgovornosti in usposobljenost za delo na višini — pri delu na strehah/fasadah je to razlikovalni dejavnik, ki ga stranke (posebej upravniki) eksplicitno iščejo.</p>
+      </div>
+      <div class="card">
+        <h3>🌐 Google Poslovni profil</h3>
+        <p>Prioriteta št. 1: čim več pristnih ocen z lokacijo in fotografijami. Večina lokalnih strank išče "čiščenje strehe/fasade [kraj]" na Googlu, ne na Bolhi.</p>
+      </div>
+      <div class="card">
+        <h3>🤝 Partnerstvo z upravniki in nepremičninskimi agenti</h3>
+        <p>Ena pogodba z upravniškim podjetjem = deset+ objektov. Osebni obisk s ponudbo in referencami deluje bolje kot hladni klic.</p>
+      </div>
+      <div class="card">
+        <h3>💬 Lokalne FB skupine in soseske</h3>
+        <p>"Bloki [mesto]", "Kupim/prodam [regija]", stanovanjske skupine — objave pred/po s ceno pritegnejo direktna povpraševanja brez plačanega oglaševanja.</p>
+      </div>
+      <div class="card">
+        <h3>🎁 Priporočilni program</h3>
+        <p>5–10 % popust za priporočilo, ki pripelje novo stranko. V soseskah/blokih se glas hitro širi — ena zadovoljna stranka pripelje sosede.</p>
+      </div>
+      <div class="card">
+        <h3>📄 Paketi namesto cene na m²</h3>
+        <p>"Zimski paket: streha + žlebovi + paneli" po fiksni ceni namesto ločenih postavk — lažje prodaš, stranka lažje razume vrednost.</p>
+      </div>
+      <div class="card">
+        <h3>🖥️ Enostavna spletna stran</h3>
+        <p>Ena stran s cenikom, galerijo in obrazcem za povpraševanje (podoben pristop kot InteriorPro-Website.html v tem repozitoriju) — deluje kot 24/7 prodajalec.</p>
+      </div>
+    </div>
+
+    <h3 style="margin:1.5rem 0 0.75rem;font-size:1.05rem;">Prvih 90 dni — okvirni koraki</h3>
+    <div class="timeline">
+      <div class="step"><h4>Teden 1–2: Registracija in osnovna oprema</h4><p>s.p., ustrezne šifre dejavnosti, osnovno zavarovanje, Google Poslovni profil, 20 pred/po primerov (lahko tudi pri znancih/sorodnikih po nižji ceni za portfelj).</p></div>
+      <div class="step"><h4>Teden 3–6: Prvi plačljivi posli</h4><p>Fokus na okna + sončne panele (nizek vstopni strošek opreme, hitra izvedba, takoj vidljiv rezultat).</p></div>
+      <div class="step"><h4>Teden 6–10: Obisk upravnikov</h4><p>10–15 osebnih obiskov upravniških podjetij s ponudbo za žlebove/strehe pred zimo + rezervacije fasad za pomlad.</p></div>
+      <div class="step"><h4>Teden 10–13: Zimska ponudba za sneg/led</h4><p>Priprava opreme in cenika za nujne intervencije odstranjevanja snega/ledu s streh — visoka marža, nizka konkurenca.</p></div>
+    </div>
+  </section>
+
+  <section id="oprema">
+    <h2><span class="num">7</span>Oprema in začetni stroški (okvirno)</h2>
+    <div class="table-wrap">
+    <table>
+      <thead><tr><th>Postavka</th><th>Ocena stroška</th></tr></thead>
+      <tbody>
+        <tr><td>VW Caddy Maxi (nov, osnovna izvedba)</td><td class="price">~37.300 €</td></tr>
+        <tr><td>VW Caddy Maxi (rabljen, 3–5 let)</td><td class="price">15.000–25.000 €</td></tr>
+        <tr><td>Profesionalni visokotlačni čistilec (vroča/mrzla voda)</td><td class="price">1.500–4.000 €</td></tr>
+        <tr><td>Sistem za pranje oken s čisto vodo (water-fed pole, do 15–20 m)</td><td class="price">1.200–3.000 €</td></tr>
+        <tr><td>Oprema za delo na višini (varovalni pas, vrvi, čelada) + usposabljanje</td><td class="price">800–1.500 €</td></tr>
+        <tr><td>Teleskopske lestve, oder, dodatna oprema</td><td class="price">500–1.500 €</td></tr>
+        <tr><td>Rezervoar za vodo + filtracija (demineralizacija za panele/okna)</td><td class="price">500–1.200 €</td></tr>
+        <tr><td>Zavarovanje odgovornosti (letno)</td><td class="price">300–800 €</td></tr>
+        <tr><td>Oznake vozila, spletna stran, prvi marketing</td><td class="price">500–1.500 €</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="source-note">Cena vozila po informativnem ceniku VW Slovenija (Caddy Maxi 1.5 TSI DSG, model. leto 2026, DDV vključen); rabljena vozila po povprečju regijskih oglasnih portalov.</p>
+  </section>
+
+  <section id="pravno">
+    <h2><span class="num">8</span>Pravna ureditev</h2>
+    <ul class="list">
+      <li><strong>Registracija:</strong> s.p. s šifro dejavnosti npr. 81.22 (Drugo čiščenje stavb in industrijsko čiščenje) oz. dodatno 81.29 po potrebi.</li>
+      <li><strong>Zavarovanje odgovornosti:</strong> obvezno pred prvim poslom na strehi/fasadi — škoda na objektu ali poškodba pri padcu je sicer tvoja osebna odgovornost.</li>
+      <li><strong>Usposabljanje za delo na višini:</strong> priporočljivo (in pogosto zahtevano s strani upravnikov/naročnikov za poslovne objekte) pred delom nad 3 m.</li>
+      <li><strong>DDV:</strong> spremljaj prag za obvezen vstop v sistem DDV glede na letni promet.</li>
+      <li><strong>Pogodbe z upravniki:</strong> pisna pogodba/ponudba z jasno navedeno odgovornostjo za morebitno škodo na strehi/fasadi.</li>
+    </ul>
+  </section>
+
+  <footer>
+    Delovni dokument — cene in ocene stroškov je treba pred zagonom preveriti z vsaj 5–10 lokalnimi ponudniki in dobavitelji opreme. Pripravljeno julija 2026.
+  </footer>
+</div>
+
+</body>
+</html>
